@@ -1,4 +1,4 @@
-# Flask Hexagonal Architecture on AWS
+# AWS Lambda Hexagonal Architecture Example
 
 This project implements a Flask application using Hexagonal Architecture (Ports and Adapters), deployed on AWS Lambda via container images, and orchestrated using AWS CDK.
 
@@ -12,10 +12,11 @@ This project implements a Flask application using Hexagonal Architecture (Ports 
 
 ## Prerequisites
 
-- Docker & Docker Compose
+- Docker & Docker Compose (Daemon must be running)
 - Python 3.11+
 - Node.js & NPM (for AWS CDK CLI)
 - AWS CLI (configured)
+- AWS Account with Bedrock Model Access (Claude v2, Titan Text Express) enabled
 
 ## Local Development
 
@@ -48,6 +49,21 @@ This project implements a Flask application using Hexagonal Architecture (Ports 
     ```
     *Note: Replace `<YOUR_DOC_ID>` with the ID returned from the first request.*
 
+4.  **Verify Summary Generation**:
+    Check the document status and retrieve the generated summary:
+    ```bash
+    curl http://localhost:8080/documents/<YOUR_DOC_ID>
+    ```
+    You should see a response with `"status": "PROCESSED"` and a populated `"summary"` field.
+
+## Important Setup Notes (Read Before Deploying)
+
+1.  **Bedrock Model Access**: You must manually enable `Anthropic Claude` and `Amazon Titan` models in the AWS Console (Amazon Bedrock > Model access) before deploying.
+2.  **Region Constraints**: The code defaults to `us-east-1`. If you deploy to another region, you must update:
+    - `cdk/app_stack.py` (IAM policies)
+    - `src/infrastructure/adapters/ai/bedrock_adapter.py` (Client region)
+3.  **Database Secrets**: The CDK stack automatically creates a secret in AWS Secrets Manager. The application fetches this at runtime, so no manual password configuration is needed.
+
 ## Deployment to AWS
 
 1.  **Install CDK CLI**:
@@ -56,7 +72,10 @@ This project implements a Flask application using Hexagonal Architecture (Ports 
     ```
 
 2.  **Install Python Dependencies**:
+    It is recommended to use a virtual environment:
     ```bash
+    python3 -m venv .venv
+    source .venv/bin/activate
     pip install -r requirements.txt
     pip install -r requirements-dev.txt
     ```
